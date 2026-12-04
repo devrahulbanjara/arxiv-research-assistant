@@ -5,6 +5,8 @@ def mmr_select_diverse(
     relevance: list[float], vectors: list[list[float]], k: int, lam: float
 ) -> list[int]:
     """Pick k items that are relevant to the query yet dissimilar to the ones already picked, returned as indices."""
+    if not relevance or k <= 0:
+        return []
     normalized = np.asarray(vectors)
     normalized = normalized / np.linalg.norm(normalized, axis=1, keepdims=True)
     similarity = normalized @ normalized.T

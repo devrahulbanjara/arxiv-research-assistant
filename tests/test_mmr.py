@@ -24,3 +24,7 @@ def test_k_larger_than_candidates_returns_all():
         0,
         1,
     ]
+
+
+def test_no_candidates_returns_empty():
+    assert mmr_select_diverse([], [], k=3, lam=0.5) == []
