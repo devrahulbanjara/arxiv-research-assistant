@@ -225,3 +225,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Eval run reports (regenerate with `python -m src.evaluation.run`)
+evals/results/

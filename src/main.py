@@ -16,11 +16,8 @@ from src.retrieval.service import RetrievalService
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    qdrant = QdrantClient(
-        url=settings.qdrant.url, api_key=settings.qdrant.api_key or None
-    )
+def build_reasoning_engine(qdrant: QdrantClient) -> ReasoningEngine:
+    """Wire the full query pipeline; shared by the API and the eval runner."""
     retrieval = RetrievalService(
         qdrant=qdrant,
         embedder=BGEM3Embedder(settings.qdrant.embedding_model),
@@ -28,12 +25,20 @@ async def lifespan(app: FastAPI):
         collection_name=settings.qdrant.collection,
     )
     llm = get_llm_provider(settings.reasoning.classifier_model)
-    app.state.reasoning_engine = ReasoningEngine(
+    return ReasoningEngine(
         classifier=llm,
         retrieval=retrieval,
         generator=AnswerGenerator(llm),
         settings=settings.reasoning,
     )
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    qdrant = QdrantClient(
+        url=settings.qdrant.url, api_key=settings.qdrant.api_key or None
+    )
+    app.state.reasoning_engine = build_reasoning_engine(qdrant)
     yield
     qdrant.close()
 
