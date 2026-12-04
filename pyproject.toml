@@ -1,5 +1,5 @@
 [project]
-name = "production-agentic-rag"
+name = "arxiv-research-assistant"
 version = "0.1.0"
 description = "Query-routed hybrid RAG over arXiv papers with validated citations"
 readme = "README.md"
