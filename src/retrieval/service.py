@@ -111,16 +111,22 @@ class RetrievalService:
         texts = [self._chunk_text(chunk) for chunk in chunks]
         scores = self.reranker.rerank(query, texts)
 
-        if mmr_lambda is None:
-            order = sorted(range(len(chunks)), key=lambda i: scores[i], reverse=True)
+        # Apply the floor before MMR so a below-floor chunk can never take one of
+        # the `limit` diverse slots and then be dropped, leaving fewer results.
+        eligible = [i for i in range(len(chunks)) if scores[i] >= MIN_RELEVANCE_SCORE]
+
+        if mmr_lambda is None or not eligible:
+            kept = sorted(eligible, key=lambda i: scores[i], reverse=True)[:limit]
         else:
-            vectors = self.embedder.embed(texts, return_sparse=False).dense
+            vectors = self.embedder.embed(
+                [texts[i] for i in eligible], return_sparse=False
+            ).dense
             if vectors is None:
                 raise RuntimeError("Expected dense embeddings for MMR reranking")
-            order = mmr_select_diverse(scores, vectors, limit, mmr_lambda)
-
-        order = [i for i in order if scores[i] >= MIN_RELEVANCE_SCORE]
-        kept = order[:limit]
+            picked = mmr_select_diverse(
+                [scores[i] for i in eligible], vectors, limit, mmr_lambda
+            )
+            kept = [eligible[i] for i in picked]
         logger.debug(
             "rerank | {} candidates -> {} kept | floor={} mmr={}",
             len(chunks),

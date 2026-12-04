@@ -66,3 +66,24 @@ def test_returned_chunks_carry_title_description_and_figure_path():
     assert chunk.title == "Attention Is All You Need"
     assert chunk.description == "Architecture diagram."
     assert chunk.image_path == "data/figures/1706.03762/fig_0.png"
+
+
+def test_below_floor_chunk_cannot_take_an_mmr_slot():
+    # "dup" is a near-copy of "top"; "low" is diverse but under the floor.
+    # Before the fix MMR picked ["top", "low"] and the floor then dropped "low",
+    # returning one chunk although an eligible second one ("dup") existed.
+    service = _service(
+        {"top": 0.95, "dup": 0.9, "low": 0.1},
+        vectors={"top": [1.0, 0.0], "dup": [1.0, 0.05], "low": [0.0, 1.0]},
+    )
+    payloads = [_point(t, t).payload for t in ["top", "dup", "low"]]
+
+    kept = service._rerank("q", payloads, limit=2, mmr_lambda=0.5)
+
+    assert [chunk.text for chunk in kept] == ["top", "dup"]
+
+
+def test_all_below_floor_returns_nothing():
+    service = _service({"a": 0.1, "b": 0.2})
+    payloads = [_point(t, t).payload for t in ["a", "b"]]
+    assert service._rerank("q", payloads, limit=2, mmr_lambda=0.5) == []
