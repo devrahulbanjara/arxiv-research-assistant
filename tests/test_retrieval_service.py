@@ -1,0 +1,52 @@
+from types import SimpleNamespace
+
+from src.retrieval.service import RetrievalService
+from tests.fakes import FakeEmbedder, FakeReranker
+
+
+def _point(point_id: str, text: str):
+    payload = {"text": text, "arxiv_id": "1706.03762", "chunk_type": "paragraph"}
+    return SimpleNamespace(id=point_id, payload=payload)
+
+
+def _service(scores: dict[str, float], vectors=None) -> RetrievalService:
+    return RetrievalService(
+        qdrant=None,  # type: ignore[arg-type]
+        embedder=FakeEmbedder(vectors),  # type: ignore[arg-type]
+        reranker=FakeReranker(scores),  # type: ignore[arg-type]
+        collection_name="test",
+    )
+
+
+def test_rrf_rewards_points_found_by_several_lanes():
+    service = _service({})
+    lane_a = [_point("1", "a"), _point("2", "b")]
+    lane_b = [_point("3", "c"), _point("2", "b")]
+
+    merged = service._merge_results([lane_a, lane_b], pool=3)
+
+    assert [chunk["text"] for chunk in merged] == ["b", "a", "c"]
+
+
+def test_rrf_respects_pool_size():
+    service = _service({})
+    lane = [_point(str(i), str(i)) for i in range(10)]
+    assert len(service._merge_results([lane], pool=4)) == 4
+
+
+def test_rerank_sorts_by_score_and_drops_below_floor():
+    service = _service({"a": 0.6, "b": 0.95, "c": 0.1})
+    payloads = [_point(i, t).payload for i, t in [("1", "a"), ("2", "b"), ("3", "c")]]
+
+    kept = service._rerank("q", payloads, limit=5, mmr_lambda=None)
+
+    assert [chunk.text for chunk in kept] == ["b", "a"]
+    assert kept[0].reranker_score == 0.95
+
+
+def test_rerank_text_includes_description():
+    service = _service({})
+    chunk = {"text": "Caption: Table 2", "description": "BLEU per model."}
+    assert (
+        service._chunk_text(chunk) == "Caption: Table 2\n\nDescription: BLEU per model."
+    )
