@@ -142,6 +142,9 @@ class RetrievalService:
                 arxiv_id=chunks[i]["arxiv_id"],
                 chunk_type=chunks[i]["chunk_type"],
                 section_path=chunks[i].get("section_path") or [],
+                title=chunks[i].get("title"),
+                description=chunks[i].get("description"),
+                image_path=chunks[i].get("image_path"),
             )
             for i in kept
         ]

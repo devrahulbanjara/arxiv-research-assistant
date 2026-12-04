@@ -70,5 +70,10 @@ class LLMProvider(ABC):
         """Extract metadata filters and the semantic part of the query."""
 
     @abstractmethod
-    def generate_answer(self, query: str, context: str) -> str:
-        """Answer the query using only the given context, citing each claim."""
+    def generate_answer(
+        self, query: str, context: str, feedback: str | None = None
+    ) -> str:
+        """Answer the query using only the given context, citing each claim.
+
+        `feedback` carries a correction for a retry (e.g. fabricated citations).
+        """

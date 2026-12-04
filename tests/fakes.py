@@ -48,8 +48,15 @@ class FakeLLM(LLMProvider):
         self.calls.append(("extract_metadata_query", {"query": query}))
         return self._return(self.metadata_query)
 
-    def generate_answer(self, query: str, context: str) -> str:
-        self.calls.append(("generate_answer", {"query": query, "context": context}))
+    def generate_answer(
+        self, query: str, context: str, feedback: str | None = None
+    ) -> str:
+        self.calls.append(
+            (
+                "generate_answer",
+                {"query": query, "context": context, "feedback": feedback},
+            )
+        )
         return self._return(self.answers.pop(0))
 
     def describe_table(self, markdown: str, caption: str | None = None) -> str:

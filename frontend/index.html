@@ -98,6 +98,8 @@
     border-radius: 6px;
     padding: 8px 10px;
   }
+  .source-entry .source-figure { max-width: 100%; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; }
+  .citation-warning { color: #b45309; margin: 0 0 10px 0; }
   .source-entry + .source-entry { border-top: 1px solid var(--border); padding-top: 12px; }
   form#composer {
     position: sticky;
@@ -205,10 +207,15 @@ function renderSources(chunks) {
       const location = (chunk.section_path && chunk.section_path.length)
         ? chunk.section_path.join(" > ")
         : chunk.chunk_type;
+      // Figures are saved as <figure_dir>/<arxiv_id>/fig_N.png and served under /figures.
+      const figure = chunk.image_path
+        ? `<img class="source-figure" loading="lazy" alt="Figure from arxiv:${escapeHtml(chunk.arxiv_id)}" src="/figures/${chunk.image_path.split(/[\\/]/).slice(-2).map(encodeURIComponent).join("/")}">`
+        : "";
       return `
         <div class="source-entry">
           <div class="source-meta"><strong>${i + 1}. arxiv:${escapeHtml(chunk.arxiv_id)}</strong> · ${escapeHtml(location)} (score ${chunk.reranker_score.toFixed(3)})</div>
           <div class="source-text">${escapeHtml(chunk.text)}</div>
+          ${figure}
         </div>`;
     })
     .join("");
@@ -259,7 +266,10 @@ async function ask(query) {
 
           if (result.chunks && result.chunks.length) {
             const { body } = addCollapsible(`📄 Sources · category: ${result.category}`);
-            body.innerHTML = renderSources(result.chunks);
+            const warning = (result.invalid_citations && result.invalid_citations.length)
+              ? `<p class="citation-warning">Unverified citations (not in the retrieved passages): ${escapeHtml(result.invalid_citations.join(", "))}</p>`
+              : "";
+            body.innerHTML = warning + renderSources(result.chunks);
           }
         }
       }

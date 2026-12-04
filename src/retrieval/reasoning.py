@@ -11,7 +11,7 @@ from src.generation.messages import (
     NO_EVIDENCE_REPLY,
     OUT_OF_SCOPE_REPLY,
 )
-from src.generation.service import AnswerGenerator
+from src.generation.service import AnswerGenerator, GenerationResult
 from src.llm.base import LLMError, LLMProvider
 from src.llm.schemas import QueryCategory, QueryClassification, QueryIntent
 from src.retrieval.metadata_filters import build_qdrant_filter
@@ -154,7 +154,7 @@ class ReasoningEngine:
         trace.chunks_kept = len(chunks)
         yield trace.model_copy()
 
-        answer = self._write_answer(query, chunks)
+        result = self._write_answer(query, chunks)
         logger.info(
             "routed query | category={} expansion={} searches={} chunks={} latency_ms={:.0f}",
             category,
@@ -167,20 +167,24 @@ class ReasoningEngine:
             query=query,
             intent=QueryIntent.RETRIEVAL,
             category=category,
-            answer=answer,
+            answer=result.answer,
             chunks=chunks,
+            citations=result.citations,
+            invalid_citations=result.invalid_citations,
             trace=trace,
         )
 
-    def _write_answer(self, query: str, chunks: list[RetrievedChunk]) -> str:
+    def _write_answer(
+        self, query: str, chunks: list[RetrievedChunk]
+    ) -> GenerationResult:
         if not chunks:
             logger.info("no evidence above floor | refusing, generation skipped")
-            return NO_EVIDENCE_REPLY
+            return GenerationResult(answer=NO_EVIDENCE_REPLY)
         try:
             return self._generator.generate(query, chunks)
         except LLMError:
             logger.exception("Answer generation failed; returning chunks only")
-            return GENERATION_FAILED_REPLY
+            return GenerationResult(answer=GENERATION_FAILED_REPLY)
 
     def _build_search_queries(
         self, query: str, strategy: RetrievalStrategy

@@ -52,6 +52,22 @@ def test_rerank_text_includes_description():
     )
 
 
+def test_returned_chunks_carry_title_description_and_figure_path():
+    service = _service({"a\n\nDescription: Architecture diagram.": 0.9})
+    payload = _point("1", "a").payload | {
+        "chunk_type": "figure",
+        "title": "Attention Is All You Need",
+        "description": "Architecture diagram.",
+        "image_path": "data/figures/1706.03762/fig_0.png",
+    }
+
+    [chunk] = service._rerank("q", [payload], limit=1, mmr_lambda=None)
+
+    assert chunk.title == "Attention Is All You Need"
+    assert chunk.description == "Architecture diagram."
+    assert chunk.image_path == "data/figures/1706.03762/fig_0.png"
+
+
 def test_below_floor_chunk_cannot_take_an_mmr_slot():
     # "dup" is a near-copy of "top"; "low" is diverse but under the floor.
     # Before the fix MMR picked ["top", "low"] and the floor then dropped "low",

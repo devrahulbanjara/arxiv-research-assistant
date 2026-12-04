@@ -157,8 +157,12 @@ class GeminiProvider(LLMProvider):
         prompt = self._prompts.render("extract_metadata_query", query=query)
         return self._generate([prompt], MetadataQuery)
 
-    def generate_answer(self, query: str, context: str) -> str:
-        prompt = self._prompts.render("generate_answer", query=query, context=context)
+    def generate_answer(
+        self, query: str, context: str, feedback: str | None = None
+    ) -> str:
+        prompt = self._prompts.render(
+            "generate_answer", query=query, context=context, feedback=feedback
+        )
         system = self._prompts.render(
             "generate_answer_system",
             no_evidence_reply=NO_EVIDENCE_REPLY,

@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from qdrant_client import QdrantClient
 from src.core.config import settings
 from src.core.embeddings import BGEM3Embedder
@@ -39,4 +40,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Research Assistant", lifespan=lifespan)
 app.include_router(retrieval_router)
+# Figure images saved at ingest time, so the UI can show the figures it cites.
+# The directory only exists after the first ingest, hence check_dir=False.
+app.mount(
+    "/figures",
+    StaticFiles(directory=settings.docling.figure_output_dir, check_dir=False),
+    name="figures",
+)
 app.frontend("/", directory=FRONTEND_DIR)
