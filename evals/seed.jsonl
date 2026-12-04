@@ -1,0 +1,15 @@
+# Seed eval set for the sample papers in data/. One JSON object per line.
+# Gold evidence names what a chunk is (paper, caption label, section substring),
+# not a Qdrant id. Check section names against your own ingest before trusting
+# recall numbers: Docling's headings can differ slightly from the PDF.
+{"id": "transformer-bleu-table", "query": "What BLEU score did the big Transformer get on WMT 2014 English-to-German?", "category": "specific_factual", "expected_answer_contains": ["28.4"], "relevant": [{"arxiv_id": "1706.03762", "label": "Table 2"}]}
+{"id": "transformer-architecture-figure", "query": "Which figure shows the overall Transformer model architecture?", "category": "specific_factual", "expected_answer_contains": ["Figure 1"], "relevant": [{"arxiv_id": "1706.03762", "label": "Figure 1"}]}
+{"id": "transformer-heads", "query": "How many parallel attention heads does the base Transformer use?", "category": "specific_factual", "expected_answer_contains": ["8"], "relevant": [{"arxiv_id": "1706.03762", "section": "Multi-Head Attention"}]}
+{"id": "transformer-scaling", "query": "Why does scaled dot-product attention divide by the square root of d_k?", "category": "conceptual", "relevant": [{"arxiv_id": "1706.03762", "section": "Scaled Dot-Product Attention"}]}
+{"id": "lora-param-reduction", "query": "By how much does LoRA reduce the number of trainable parameters compared to full fine-tuning of GPT-3 175B?", "category": "specific_factual", "expected_answer_contains": ["10,000"], "relevant": [{"arxiv_id": "2106.09685"}]}
+{"id": "lora-reparam-figure", "query": "Which figure illustrates LoRA's low-rank reparametrization with matrices A and B?", "category": "specific_factual", "expected_answer_contains": ["Figure 1"], "relevant": [{"arxiv_id": "2106.09685", "label": "Figure 1"}]}
+{"id": "bert-masking-rate", "query": "What percentage of input tokens does BERT mask during masked language model pre-training?", "category": "specific_factual", "expected_answer_contains": ["15%"], "relevant": [{"arxiv_id": "1810.04805", "section": "Masked LM"}]}
+{"id": "clip-dataset-size", "query": "How many image-text pairs was CLIP trained on?", "category": "specific_factual", "expected_answer_contains": ["400 million"], "relevant": [{"arxiv_id": "2103.00020"}]}
+{"id": "lora-vs-adapters", "query": "Compare LoRA with adapter layers in terms of inference latency.", "category": "comparative", "relevant": [{"arxiv_id": "2106.09685"}]}
+{"id": "out-of-scope-weather", "query": "What's the weather in Kathmandu tomorrow?", "category": "out_of_scope", "should_refuse": true}
+{"id": "not-in-corpus", "query": "What state size does the Mamba selective state space model use by default?", "category": "specific_factual", "should_refuse": true}

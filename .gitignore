@@ -226,6 +226,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Eval run reports (regenerate with `python -m src.evaluation.run`)
+evals/results/
+
 # Downloaded papers and ingest output. The sample PDFs and figures already in
 # data/ stay tracked; anything new (e.g. from src/scripts/download_papers_given_id.py)
 # is ignored so a large corpus never lands in git. Use `git add -f` to add a sample.
