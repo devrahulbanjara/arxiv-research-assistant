@@ -144,7 +144,10 @@ prompts:
       Each passage in the context is preceded by a source tag like
       [arxiv:1706.03762, Section 3.1]. Rules:
       - Use only the context. Do not add outside knowledge and do not guess.
-      - After every factual claim, put the source tag of the passage it came from.
+      - After every factual claim, put the source tag of the passage it came from,
+        copied exactly. Never invent a tag that is not shown in the context.
+      - When a table or figure supports a claim, cite its tag (e.g.
+        [arxiv:1706.03762, Table 2]) so the reader can find it.
       - If the context does not contain the answer, reply with exactly:
         "{{ no_evidence_reply }}"
 
@@ -156,3 +159,8 @@ prompts:
 
       Context:
       {{ context }}
+      {% if feedback %}
+
+      Correction:
+      {{ feedback }}
+      {% endif %}

@@ -18,6 +18,9 @@ from src.retrieval.schemas import ReasoningTrace, RoutedRetrievalResponse
 from src.retrieval.strategies import DEFAULT_STRATEGY, STRATEGY_BY_CATEGORY
 from tests.fakes import FakeLLM, FakeRetrieval, make_chunk
 
+# make_chunk() defaults to arxiv 1706.03762, section "3 Model".
+CITED_ANSWER = "It works like this [arxiv:1706.03762, 3 Model]."
+
 
 def _engine(llm: FakeLLM, retrieval: FakeRetrieval, **settings) -> ReasoningEngine:
     return ReasoningEngine(
@@ -81,7 +84,7 @@ def test_conceptual_query_uses_fusion_variations():
     llm = FakeLLM(
         classification=_retrieval_question(QueryCategory.CONCEPTUAL),
         variations=["v1", "v2"],
-        answers=["ok"],
+        answers=[CITED_ANSWER],
     )
     retrieval = FakeRetrieval([make_chunk()])
 
@@ -99,7 +102,7 @@ def test_comparative_query_is_decomposed():
     llm = FakeLLM(
         classification=_retrieval_question(QueryCategory.COMPARATIVE),
         sub_questions=["What is LoRA?", "What is Mamba?"],
-        answers=["ok"],
+        answers=[CITED_ANSWER],
     )
     retrieval = FakeRetrieval([make_chunk()])
 
@@ -114,7 +117,7 @@ def test_metadata_query_passes_filters_and_semantic_part():
         metadata_query=MetadataQuery(
             semantic_query="state space models", year_from=2023
         ),
-        answers=["ok"],
+        answers=[CITED_ANSWER],
     )
     retrieval = FakeRetrieval([make_chunk()])
 
@@ -128,7 +131,7 @@ def test_metadata_query_passes_filters_and_semantic_part():
 def test_low_confidence_falls_back_to_default_strategy():
     llm = FakeLLM(
         classification=_retrieval_question(QueryCategory.EXPLORATORY, confidence=0.2),
-        answers=["ok"],
+        answers=[CITED_ANSWER],
     )
     retrieval = FakeRetrieval([make_chunk()])
 
@@ -139,17 +142,17 @@ def test_low_confidence_falls_back_to_default_strategy():
 
 
 def test_classifier_failure_still_retrieves():
-    llm = FakeLLM(classification=LLMError("boom"), answers=["ok"])
+    llm = FakeLLM(classification=LLMError("boom"), answers=[CITED_ANSWER])
     retrieval = FakeRetrieval([make_chunk()])
 
     response = _engine(llm, retrieval).answer("q")
 
     assert len(retrieval.calls) == 1
-    assert response.answer == "ok"
+    assert response.answer == CITED_ANSWER
 
 
 def test_routing_disabled_skips_classifier():
-    llm = FakeLLM(answers=["ok"])
+    llm = FakeLLM(answers=[CITED_ANSWER])
     retrieval = FakeRetrieval([make_chunk()])
 
     _engine(llm, retrieval, ROUTING_ENABLED=False).answer("q")
@@ -182,7 +185,7 @@ def test_generation_failure_returns_chunks_only():
 def test_stream_yields_traces_then_final_response():
     llm = FakeLLM(
         classification=_retrieval_question(QueryCategory.SPECIFIC_FACTUAL),
-        answers=["ok"],
+        answers=[CITED_ANSWER],
     )
     steps = list(_engine(llm, FakeRetrieval([make_chunk()])).stream_answer("q"))
 
