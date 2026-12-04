@@ -14,6 +14,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
 COPY src /app/src
+COPY frontend /app/frontend
 
 FROM python:3.14-slim AS final
 
