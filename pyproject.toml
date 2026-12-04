@@ -33,6 +33,7 @@ dev = [
     "pre-commit>=4.6.0",
     "pymupdf>=1.27.2.3",
     "pymupdf4llm>=1.27.2.3",
+    "pytest>=9.2.0",
     "ruff>=0.15.22",
     "sentence-transformers>=5.5.1",
     "types-pyyaml>=6.0.12.20260518",
@@ -70,3 +71,7 @@ torchvision = [
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
