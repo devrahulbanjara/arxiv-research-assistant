@@ -4,7 +4,7 @@ Project guide. Read once at session start. Defer deep spec to `example.md`.
 
 ## Project
 
-**Production-grade agentic RAG over arXiv papers.** Two-stage pipeline: offline indexing (parse → chunk → enrich → embed → store), runtime inference (classify → retrieve → rerank → generate). Continuously evaluated, stress-tested for adversarial inputs.
+**Query-routed hybrid RAG over arXiv papers (not an autonomous agent).** Two-stage pipeline: offline indexing (parse → chunk → enrich → embed → store), runtime inference (classify → retrieve → rerank → generate). Continuously evaluated, stress-tested for adversarial inputs.
 
 - Corpus scope v1: 500–2000 papers (approximate), `cs.CL` / `cs.LG` / `cs.CV`.
 - Full architecture rendered: `docs/assets/architecture.png`.

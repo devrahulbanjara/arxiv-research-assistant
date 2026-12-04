@@ -1,7 +1,7 @@
 [project]
 name = "production-agentic-rag"
 version = "0.1.0"
-description = "Production ready Agentic RAG system"
+description = "Query-routed hybrid RAG over arXiv papers with validated citations"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
