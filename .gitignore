@@ -225,3 +225,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Downloaded papers and ingest output. The sample PDFs and figures already in
+# data/ stay tracked; anything new (e.g. from src/scripts/download_papers_given_id.py)
+# is ignored so a large corpus never lands in git. Use `git add -f` to add a sample.
+data/*.pdf
+data/figures/
+
+# Model weights and local model caches
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.gguf
+models/
+.cache/huggingface/
